@@ -1,11 +1,11 @@
 import Editor from "@monaco-editor/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createSubmission, getWebSocketUrl } from "./api";
+import { LanguageSelector } from "./components/LanguageSelector";
 import { OutputPanel } from "./components/OutputPanel";
 import { StatusBadge } from "./components/StatusBadge";
 import {
   DEFAULT_LANGUAGE,
-  LANGUAGES,
   getLanguage,
   type LanguageId,
 } from "./languages";
@@ -20,6 +20,8 @@ export default function App() {
   const [executionError, setExecutionError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [outputVisible, setOutputVisible] = useState(false);
+  const [runCount, setRunCount] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
 
   const handleLanguageChange = (next: LanguageId) => {
@@ -29,6 +31,7 @@ export default function App() {
     setStdout("");
     setStderr("");
     setExecutionError(null);
+    setOutputVisible(false);
   };
 
   const applyEvent = useCallback((event: SubmissionEvent) => {
@@ -70,6 +73,8 @@ export default function App() {
   );
 
   const handleRun = async () => {
+    setOutputVisible(true);
+    setRunCount((c) => c + 1);
     setError(null);
     setStdout("");
     setStderr("");
@@ -99,21 +104,14 @@ export default function App() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
-      <header className="flex items-center justify-between px-6 py-4 border-b border-surface-border bg-surface-elevated shrink-0">
+      <header className="flex items-center justify-between px-6 py-4 border-b border-surface-border bg-surface-inset shrink-0">
         <div className="flex items-center gap-4">
           <h1 className="text-lg font-semibold tracking-tight">Code Platform</h1>
-          <select
+          <LanguageSelector
             value={language}
-            onChange={(e) => handleLanguageChange(e.target.value as LanguageId)}
+            onChange={handleLanguageChange}
             disabled={running}
-            className="text-sm bg-surface border border-surface-border rounded-lg px-3 py-1.5 text-gray-200 focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
-          >
-            {LANGUAGES.map((lang) => (
-              <option key={lang.id} value={lang.id}>
-                {lang.label}
-              </option>
-            ))}
-          </select>
+          />
           {status && <StatusBadge status={status} />}
         </div>
         <button
@@ -132,12 +130,37 @@ export default function App() {
         </div>
       )}
 
-      <div className="flex-1 grid grid-rows-2 gap-4 p-4 min-h-0">
-        <div className="rounded-lg border border-surface-border overflow-hidden min-h-0">
+      <div className="flex flex-1 flex-col gap-4 p-4 min-h-0">
+        <div className="flex-1 rounded-lg border border-surface-border overflow-hidden min-h-0">
           <Editor
             height="100%"
             language={langConfig.monacoLanguage}
-            theme="vs-dark"
+            theme="codeplatform-dark"
+            beforeMount={(monaco) => {
+              monaco.editor.defineTheme("codeplatform-dark", {
+                base: "vs-dark",
+                inherit: true,
+                rules: [],
+                colors: {
+                  "editor.background": "#0d1117",
+                  "editor.lineHighlightBackground": "#161b22",
+                  "editorLineNumber.foreground": "#484f58",
+                  "editorLineNumber.activeForeground": "#7d8590",
+                  "editorCursor.foreground": "#2f81f7",
+                  "editor.selectionBackground": "#2f81f733",
+                  "editor.inactiveSelectionBackground": "#2f81f71f",
+                  "editorIndentGuide.background1": "#21262d",
+                  "editorIndentGuide.activeBackground1": "#30363d",
+                  "editorWidget.background": "#161b22",
+                  "editorWidget.border": "#30363d",
+                  "editorHoverWidget.background": "#161b22",
+                  "editorHoverWidget.border": "#30363d",
+                  "editorSuggestWidget.background": "#161b22",
+                  "editorSuggestWidget.border": "#30363d",
+                  "editorSuggestWidget.selectedBackground": "#2f81f726",
+                },
+              });
+            }}
             value={code}
             onChange={(v) => setCode(v ?? "")}
             options={{
@@ -149,15 +172,17 @@ export default function App() {
             }}
           />
         </div>
-        <div className="min-h-0">
-          <OutputPanel
-            status={status}
-            stdout={stdout}
-            stderr={stderr}
-            executionError={executionError}
-            running={running}
-          />
-        </div>
+        {outputVisible && (
+          <div key={runCount} className="output-enter h-48 shrink-0 min-h-0">
+            <OutputPanel
+              status={status}
+              stdout={stdout}
+              stderr={stderr}
+              executionError={executionError}
+              running={running}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

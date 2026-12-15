@@ -7,29 +7,8 @@ export interface LanguageConfig {
   defaultCode: string;
 }
 
+// Alphabetical by label.
 export const LANGUAGES: LanguageConfig[] = [
-  {
-    id: "python",
-    label: "Python",
-    monacoLanguage: "python",
-    defaultCode: 'print("Hello, World!")',
-  },
-  {
-    id: "javascript",
-    label: "JavaScript",
-    monacoLanguage: "javascript",
-    defaultCode: 'console.log("Hello, World!");',
-  },
-  {
-    id: "java",
-    label: "Java",
-    monacoLanguage: "java",
-    defaultCode: `public class Main {
-    public static void main(String[] args) {
-        System.out.println("Hello, World!");
-    }
-}`,
-  },
   {
     id: "cpp",
     label: "C++",
@@ -42,9 +21,31 @@ int main() {
     return 0;
 }`,
   },
+  {
+    id: "java",
+    label: "Java",
+    monacoLanguage: "java",
+    defaultCode: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}`,
+  },
+  {
+    id: "javascript",
+    label: "JavaScript",
+    monacoLanguage: "javascript",
+    defaultCode: 'console.log("Hello, World!");',
+  },
+  {
+    id: "python",
+    label: "Python",
+    monacoLanguage: "python",
+    defaultCode: 'print("Hello, World!")',
+  },
 ];
 
-export const DEFAULT_LANGUAGE: LanguageId = "python";
+export const DEFAULT_LANGUAGE: LanguageId = "cpp";
 
 export function getLanguage(id: LanguageId): LanguageConfig {
   return LANGUAGES.find((l) => l.id === id) ?? LANGUAGES[0];

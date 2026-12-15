@@ -4,7 +4,7 @@ const config: Record<
   SubmissionStatus,
   { label: string; className: string }
 > = {
-  QUEUED: { label: "Queued", className: "bg-gray-600/40 text-gray-300" },
+  QUEUED: { label: "Queued", className: "bg-slate-500/20 text-slate-300" },
   RUNNING: { label: "Running…", className: "bg-amber-500/20 text-amber-300 animate-pulse" },
   COMPLETED: { label: "Completed", className: "bg-emerald-500/20 text-emerald-300" },
   FAILED: { label: "Failed", className: "bg-red-500/20 text-red-300" },

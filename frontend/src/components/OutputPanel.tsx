@@ -34,7 +34,7 @@ export function OutputPanel({
   let title = "Output";
   let content = "";
   let panelClass =
-    "border-surface-border bg-surface-elevated text-gray-400";
+    "border-surface-border bg-surface-elevated text-slate-400";
 
   if (running) {
     title = "Running…";

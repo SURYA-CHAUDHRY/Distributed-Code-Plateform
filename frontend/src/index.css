@@ -2,11 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+}
+
 body {
-  @apply bg-surface text-gray-100 font-sans antialiased;
+  @apply bg-surface text-slate-100 font-sans antialiased;
   margin: 0;
 }
 
 #root {
   min-height: 100vh;
+}
+
+::selection {
+  background: rgb(47 129 247 / 0.35);
+}
+
+/* Slim dark scrollbars to match the palette (output pane, editor overflow). */
+/* Output panel pops up from the bottom when code is run. */
+@keyframes output-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.output-enter {
+  animation: output-in 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .output-enter {
+    animation: none;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
