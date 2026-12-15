@@ -93,6 +93,37 @@ nginx/              Reverse proxy
 
 See [docs/AWS_DEPLOY.md](docs/AWS_DEPLOY.md) for EC2 deployment.
 
+## HTTPS certificate renewal (EC2)
+
+Certbot's systemd timer checks twice a day and renews the certificate when it is within 30 days of expiry. Because the certificate is issued with the standalone authenticator (which needs port 80) while nginx occupies port 80, add renewal hooks once on the server so unattended renewals succeed:
+
+```bash
+sudo mkdir -p /etc/letsencrypt/renewal-hooks/pre /etc/letsencrypt/renewal-hooks/post /etc/letsencrypt/renewal-hooks/deploy
+sudo tee /etc/letsencrypt/renewal-hooks/pre/stop-nginx.sh >/dev/null <<'EOF'
+#!/bin/sh
+cd /home/ubuntu/code-platform && docker compose stop nginx
+EOF
+sudo tee /etc/letsencrypt/renewal-hooks/post/start-nginx.sh >/dev/null <<'EOF'
+#!/bin/sh
+cd /home/ubuntu/code-platform && docker compose start nginx
+EOF
+sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh >/dev/null <<'EOF'
+#!/bin/sh
+cd /home/ubuntu/code-platform && docker compose exec nginx nginx -s reload
+EOF
+sudo chmod +x /etc/letsencrypt/renewal-hooks/pre/stop-nginx.sh /etc/letsencrypt/renewal-hooks/post/start-nginx.sh /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+```
+
+Hooks run at renewal time: `pre` stops nginx (freeing port 80 for the challenge), `post` starts it again, and `deploy` reloads nginx so it picks up the renewed certificate.
+
+Test the renewal flow safely (simulated renewal; nginx pauses for a few seconds):
+
+```bash
+sudo certbot renew --dry-run
+```
+
+Manual renewal at any time: `sudo certbot renew`
+
 ## Contracts
 
 ### Submission document (MongoDB)
