@@ -44,7 +44,7 @@ open http://localhost
 Alternative without Make:
 
 ```bash
-docker compose --profile build-images build execution-image-builder
+./scripts/build-images.sh   # per-language sandbox images used by the worker
 docker compose up -d --build
 ```
 
